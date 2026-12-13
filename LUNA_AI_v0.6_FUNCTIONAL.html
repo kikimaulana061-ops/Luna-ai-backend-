@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LUNA AI v1.0 — Personal AI Assistant</title>
+  <style>
+    :root {
+      --bg-sidebar: #1b1824;
+      --bg-card: rgba(29, 25, 40, 0.85);
+      --bg-card-2: rgba(43, 37, 58, 0.92);
+      --purple: #6e48ff;
+      --purple-soft: rgba(110, 72, 255, 0.25);
+      --text: #f6f5fa;
+      --muted: #b6b0c7;
+      --border: rgba(255, 255, 255, 0.1);
+      --online: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #121019;
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-shell {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      min-height: 100dvh;
+    }
+
+    @media (min-width: 900px) {
+      .app-shell {
+        grid-template-columns: 240px 1fr;
+      }
+    }
+
+    aside.sidebar {
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (min-width: 900px) {
+      aside.sidebar {
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+      }
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-moon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #9f67ff, #f472b6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .brand-title { font-weight: 800; font-size: 1rem; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); }
+
+    .nav-list {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    @media (min-width: 900px) {
+      .nav-list { flex-direction: column; overflow-x: visible; }
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 9px 12px;
+      text-align: left;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active {
+      background: var(--purple);
+      color: #fff;
+    }
+
+    .mini-profile, .mode-box, .version-card {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 0.78rem;
+    }
+
+    .mini-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top;
+      border: 2px solid var(--online);
+    }
+
+    .mode-box, .version-card { display: none; }
+    @media (min-width: 900px) {
+      .mode-box { display: flex; flex-direction: column; gap: 6px; }
+      .version-card { display: block; background: linear-gradient(135deg, rgba(110, 72, 255, 0.35), rgba(244, 114, 182, 0.2)); }
+    }
+
+    main.stage-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      gap: 12px;
+      background: radial-gradient(circle at 35% 20%, rgba(168, 85, 247, 0.18), transparent 55%),
+                  radial-gradient(circle at 80% 30%, rgba(236, 72, 153, 0.14), transparent 55%),
+                  #14111c;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--online);
+    }
+
+    .icon-btn {
+      background: var(--bg-card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .icon-btn.primary {
+      background: var(--purple);
+      border-color: var(--purple);
+      font-weight: 600;
+    }
+
+    .icon-btn.active {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+    }
+
+    .content-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 1024px) {
+      .content-grid { grid-template-columns: 1.2fr 0.9fr; }
+    }
+
+    .avatar-panel {
+      position: relative;
+      min-height: 350px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #1c1629;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .luna-video, .luna-still-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.3s ease, transform 0.35s ease;
+    }
+
+    .luna-video { object-position: center 20%; }
+    .luna-still-overlay { object-position: top center; opacity: 0; pointer-events: none; }
+    .hidden-layer { opacity: 0; pointer-events: none; }
+    .luna-still-overlay.visible { opacity: 1; }
+    .avatar-panel.speaking .luna-video { transform: scale(1.02); }
+
+    .avatar-gradient-bottom {
+      position: relative;
+      z-index: 2;
+      padding: 14px;
+      background: linear-gradient(to top, rgba(16, 13, 24, 0.92), rgba(16, 13, 24, 0.35), transparent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .waveform {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 32px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(20, 16, 31, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .wave-bar {
+      width: 3px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to top, #7c5cff, #f472b6);
+    }
+
+    .avatar-panel.active-voice .wave-bar {
+      animation: wavePulse 0.65s ease-in-out infinite alternate;
+    }
+
+    .avatar-panel.active-voice .wave-bar:nth-child(odd) {
+      animation-duration: 0.45s;
+    }
+
+    @keyframes wavePulse {
+      0% { height: 5px; }
+      100% { height: 24px; }
+    }
+
+    .asset-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .asset-controls select, .asset-controls label.file-pill {
+      background: rgba(26, 22, 38, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-box {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 330px;
+      overflow-y: auto;
+    }
+
+    .bubble-row { display: flex; align-items: flex-end; gap: 7px; }
+    .bubble-row.user { justify-content: flex-end; }
+    .bubble-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: top; }
+
+    .bubble {
+      max-width: 78%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      line-height: 1.42;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .bubble.assistant { background: var(--bg-card-2); border: 1px solid var(--border); }
+    .bubble.user { background: var(--purple); color: #fff; }
+    .bubble.system { max-width: 100%; background: transparent; color: var(--muted); font-size: 0.75rem; text-align: center; }
+
+    .drawer, .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 13px;
+      font-size: 0.78rem;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer.active, .info-card.visible { display: flex; }
+
+    .drawer input, .drawer select {
+      width: 100%;
+      background: var(--bg-card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+    }
+
+    .memory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .memory-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+
+    .camera-preview-wrap {
+      display: none;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+
+    .camera-preview-wrap.active { display: block; }
+    .camera-preview-wrap video { width: 100%; max-height: 145px; object-fit: cover; display: block; }
+
+    .bottom-dock {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .bottom-dock { grid-template-columns: 1fr; }
+    }
+
+    .call-cluster { display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+    .round-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .round-btn.mic-main {
+      width: 54px;
+      height: 54px;
+      background: var(--purple);
+      border: none;
+    }
+
+    .round-btn.hangup { background: var(--danger); border: none; }
+
+    .composer-bar {
+      display: flex;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 8px 6px 14px;
+      align-items: center;
+    }
+
+    .composer-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
+      min-width: 0;
+    }
+
+    .send-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--purple);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="brand-box">
+          <div class="brand-moon">☾</div>
+          <div>
+            <div class="brand-title">LUNA AI</div>
+            <div class="brand-sub">v1.0 • Personal Assistant</div>
+          </div>
+        </div>
+
+        <nav class="nav-list" id="navList">
+          <button type="button" class="nav-btn active" data-tab="beranda">⌂ Beranda</button>
+          <button type="button" class="nav-btn" data-tab="memori">❐ Memori</button>
+          <button type="button" class="nav-btn" data-tab="pengaturan">⚙ Pengaturan</button>
+          <button type="button" class="nav-btn" data-tab="tentang">ⓘ Tentang Luna</button>
+        </nav>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="mini-profile">
+          <img id="miniAvatarImg" class="mini-avatar" src="1000022195.png" alt="Luna" onerror="this.style.display='none'" />
+          <div>
+            <div id="userSessionLabel" style="font-weight:700; font-size:0.84rem;">Tamu Lokal ●</div>
+            <div style="font-size:0.72rem; color:var(--muted);">Selalu ada buat lo ♡</div>
+          </div>
+        </div>
+
+        <div class="mode-box">
+          <div style="color:var(--muted);">Mode: <strong style="color:#fff;">Interaktif v1.0</strong></div>
+          <div id="sideVoiceIndicator">🔊 Suara: Aktif</div>
+          <div id="sideCamIndicator">📷 Kamera: Mati</div>
+        </div>
+
+        <div class="version-card">
+          <div style="font-weight:700;">★ Luna AI v1.0</div>
+          <div style="color:var(--muted); margin-top:2px;">SQLite Auth &amp; Memori</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="stage-area">
+      <div class="top-bar">
+        <div class="status-chip">
+          <span class="dot"></span>
+          <span id="backendBadge">Backend: belum dicek</span>
+        </div>
+
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="icon-btn active" id="toggleVoiceBtn">🔊 Suara</button>
+          <button type="button" class="icon-btn" id="toggleAutoMicBtn">↻ Auto-Mic</button>
+          <button type="button" class="icon-btn" id="fullscreenBtn">⛶</button>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <section class="avatar-panel" id="avatarPanel">
+          <video id="lunaVideo" class="luna-video" src="1000022205.mp4" autoplay loop muted playsinline></video>
+          <img id="lunaStillOverlay" class="luna-still-overlay" src="1000022194.png" alt="Luna Reference" />
+
+          <div class="avatar-gradient-bottom">
+            <div class="asset-controls">
+              <select id="visualLayerSelect" aria-label="Pilih mode aset Luna">
+                <option value="video">Mode: Video Gerak (1000022205.mp4)</option>
+                <option value="sheet_full">Slot Gambar: Character Sheet (1000022195.png)</option>
+                <option value="sheet_card">Slot Gambar: Profile Sheet (1000022194.png)</option>
+              </select>
+              <label class="file-pill">Pilih Video <input type="file" id="pickVideoFile" accept="video/*" hidden /></label>
+              <label class="file-pill">Pilih Gambar <input type="file" id="pickImageFile" accept="image/*" hidden /></label>
+            </div>
+
+            <div class="waveform" id="waveformBars"></div>
+            <div id="statusCaption" style="font-size:0.8rem; color:#f3e8ff;">Luna siap ngobrol...</div>
+          </div>
+        </section>
+
+        <section class="side-column">
+          <div class="chat-box" id="chatBox"></div>
+
+          <div class="camera-preview-wrap" id="cameraWrap">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+          </div>
+
+          <!-- Tab Memori -->
+          <div class="drawer" id="drawer-memori">
+            <div style="font-weight:700;">Memori Jangka Panjang (SQLite / Lokal)</div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="memoryFactInput" placeholder="Contoh: Rizkie suka kopi susu & ngoding di HP" />
+              <button type="button" class="icon-btn primary" id="addMemoryBtn">Simpan</button>
+            </div>
+            <div class="memory-list" id="memoryList"></div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="icon-btn" id="refreshMemoriesBtn">Muat Ulang</button>
+              <button type="button" class="icon-btn" id="exportJsonBtn">Ekspor JSON</button>
+              <button type="button" class="icon-btn" id="clearChatBtn">Hapus Riwayat</button>
+            </div>
+          </div>
+
+          <!-- Tab Pengaturan (Backend + Login/Register) -->
+          <div class="drawer" id="drawer-pengaturan">
+            <div style="font-weight:700;">1. URL Backend Node.js</div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="backendUrlInput" placeholder="http://localhost:3000" />
+              <button type="button" class="icon-btn" id="checkHealthBtn">Cek</button>
+            </div>
+
+            <div style="font-weight:700; margin-top:4px;">2. Akun &amp; Login Pengguna</div>
+            <div id="authLoggedOutBox" style="display:flex; flex-direction:column; gap:6px;">
+              <input type="text" id="authUsername" placeholder="Username (cth: rizkie)" />
+              <input type="password" id="authPassword" placeholder="Password (min. 6 karakter)" />
+              <input type="text" id="authDisplayName" placeholder="Nama panggilan (opsional saat daftar)" />
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="icon-btn primary" id="loginBtn">Login</button>
+                <button type="button" class="icon-btn" id="registerBtn">Daftar Akun</button>
+              </div>
+            </div>
+            <div id="authLoggedInBox" style="display:none; justify-content:space-between; align-items:center; gap:8px;">
+              <span id="authActiveText">Login sebagai ...</span>
+              <button type="button" class="icon-btn" id="logoutBtn">Logout</button>
+            </div>
+          </div>
+
+          <!-- Tab Tentang Luna -->
+          <div class="drawer" id="drawer-tentang">
+            <div style="font-weight:700;">Identitas &amp; Aturan Luna AI v1.0</div>
+            <div style="color:var(--muted);">
+              Perempuan Indonesia (usia visual 24–27 tahun), rambut cokelat panjang berponi, gaya gue–lo, logat santai Bekasi, ramah, cerdas, humoris, perhatian, dan sedikit jahil. API key berada aman di server Node.js.
+            </div>
+          </div>
+
+          <div class="info-card visible" id="infoCard">
+            <div style="font-weight:700;">Kemampuan Luna v1.0:</div>
+            <div>✓ Obrolan gue–lo santai &amp; suara TTS/STT</div>
+            <div>✓ Memori jangka panjang SQLite per akun</div>
+            <div>✓ Video gerak &amp; sheet aset Luna terjaga</div>
+            <div>✓ Kontrol kamera, ekspor JSON &amp; fullscreen</div>
+          </div>
+        </section>
+      </div>
+
+      <div class="bottom-dock">
+        <div class="call-cluster">
+          <button type="button" class="round-btn mic-main" id="micBtn" title="Mikrofon / Stop suara">🎙</button>
+          <button type="button" class="round-btn hangup" id="stopAllBtn" title="Hentikan suara &amp; mic">📞</button>
+          <button type="button" class="round-btn" id="camBtn" title="Kamera perangkat">📷</button>
+        </div>
+
+        <form class="composer-bar" id="chatForm">
+          <input type="text" id="chatInput" placeholder="Ketik pesan atau bicara..." autocomplete="off" />
+          <button type="submit" class="send-circle" id="sendBtn" title="Kirim">➤</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const KEYS = {
+      history: 'luna_v1_history',
+      localMemories: 'luna_v1_local_memories',
+      backendUrl: 'luna_v1_backend_url',
+      token: 'luna_v1_token',
+      user: 'luna_v1_user',
+    };
+
+    const state = {
+      history: [],
+      memories: [],
+      token: localStorage.getItem(KEYS.token) || '',
+      user: JSON.parse(localStorage.getItem(KEYS.user) || 'null'),
+      voiceOn: true,
+      autoMic: false,
+      cameraStream: null,
+      isSending: false,
+    };
+
+    const el = {
+      navList: document.getElementById('navList'),
+      infoCard: document.getElementById('infoCard'),
+      drawers: {
+        memori: document.getElementById('drawer-memori'),
+        pengaturan: document.getElementById('drawer-pengaturan'),
+        tentang: document.getElementById('drawer-tentang'),
+      },
+      userSessionLabel: document.getElementById('userSessionLabel'),
+      authLoggedOutBox: document.getElementById('authLoggedOutBox'),
+      authLoggedInBox: document.getElementById('authLoggedInBox'),
+      authActiveText: document.getElementById('authActiveText'),
+      authUsername: document.getElementById('authUsername'),
+      authPassword: document.getElementById('authPassword'),
+      authDisplayName: document.getElementById('authDisplayName'),
+      loginBtn: document.getElementById('loginBtn'),
+      registerBtn: document.getElementById('registerBtn'),
+      logoutBtn: document.getElementById('logoutBtn'),
+      backendBadge: document.getElementById('backendBadge'),
+      backendUrlInput: document.getElementById('backendUrlInput'),
+      checkHealthBtn: document.getElementById('checkHealthBtn'),
+      toggleVoiceBtn: document.getElementById('toggleVoiceBtn'),
+      toggleAutoMicBtn: document.getElementById('toggleAutoMicBtn'),
+      fullscreenBtn: document.getElementById('fullscreenBtn'),
+      sideVoiceIndicator: document.getElementById('sideVoiceIndicator'),
+      sideCamIndicator: document.getElementById('sideCamIndicator'),
+      avatarPanel: document.getElementById('avatarPanel'),
+      lunaVideo: document.getElementById('lunaVideo'),
+      lunaStillOverlay: document.getElementById('lunaStillOverlay'),
+      visualLayerSelect: document.getElementById('visualLayerSelect'),
+      pickVideoFile: document.getElementById('pickVideoFile'),
+      pickImageFile: document.getElementById('pickImageFile'),
+      waveformBars: document.getElementById('waveformBars'),
+      statusCaption: document.getElementById('statusCaption'),
+      chatBox: document.getElementById('chatBox'),
+      chatForm: document.getElementById('chatForm'),
+      chatInput: document.getElementById('chatInput'),
+      sendBtn: document.getElementById('sendBtn'),
+      micBtn: document.getElementById('micBtn'),
+      stopAllBtn: document.getElementById('stopAllBtn'),
+      camBtn: document.getElementById('camBtn'),
+      cameraWrap: document.getElementById('cameraWrap'),
+      cameraVideo: document.getElementById('cameraVideo'),
+      memoryFactInput: document.getElementById('memoryFactInput'),
+      addMemoryBtn: document.getElementById('addMemoryBtn'),
+      refreshMemoriesBtn: document.getElementById('refreshMemoriesBtn'),
+      memoryList: document.getElementById('memoryList'),
+      exportJsonBtn: document.getElementById('exportJsonBtn'),
+      clearChatBtn: document.getElementById('clearChatBtn'),
+    };
+
+    for (let i = 0; i < 36; i++) {
+      const b = document.createElement('span');
+      b.className = 'wave-bar';
+      b.style.animationDelay = `${(i % 9) * 0.08}s`;
+      el.waveformBars.appendChild(b);
+    }
+
+    function getBackendUrl() {
+      return (el.backendUrlInput.value || 'http://localhost:3000').trim().replace(/\/+$/, '');
+    }
+
+    function authHeaders() {
+      const h = { 'Content-Type': 'application/json' };
+      if (state.token) h.Authorization = `Bearer ${state.token}`;
+      return h;
+    }
+
+    function syncAuthUI() {
+      if (state.token && state.user) {
+        el.userSessionLabel.textContent = `${state.user.displayName || state.user.username} ●`;
+        el.authLoggedOutBox.style.display = 'none';
+        el.authLoggedInBox.style.display = 'flex';
+        el.authActiveText.textContent = `Login sebagai @${state.user.username}`;
+      } else {
+        el.userSessionLabel.textContent = 'Tamu Lokal ●';
+        el.authLoggedOutBox.style.display = 'flex';
+        el.authLoggedInBox.style.display = 'none';
+      }
+    }
+
+    function setVoiceVisual(active, text) {
+      el.avatarPanel.classList.toggle('active-voice', Boolean(active));
+      el.avatarPanel.classList.toggle('speaking', Boolean(active));
+      if (text) el.statusCaption.textContent = text;
+    }
+
+    function appendBubble(role, text) {
+      if (role === 'system') {
+        const div = document.createElement('div');
+        div.className = 'bubble system';
+        div.textContent = text;
+        el.chatBox.appendChild(div);
+        el.chatBox.scrollTop = el.chatBox.scrollHeight;
+        return;
+      }
+
+      const row = document.createElement('div');
+      row.className = `bubble-row ${role}`;
+
+      if (role === 'assistant') {
+        const av = document.createElement('img');
+        av.className = 'bubble-avatar';
+        av.src = '1000022195.png';
+        av.alt = 'Luna';
+        av.onerror = () => { av.style.display = 'none'; };
+        row.appendChild(av);
+      }
+
+      const b = document.createElement('div');
+      b.className = `bubble ${role}`;
+      b.textContent = text;
+      row.appendChild(b);
+
+      el.chatBox.appendChild(row);
+      el.chatBox.scrollTop = el.chatBox.scrollHeight;
+    }
+
+    function renderChat() {
+      el.chatBox.innerHTML = '';
+      if (!state.history.length) {
+        appendBubble('assistant', 'Halo! Gue Luna v1.0. Login di Pengaturan biar memori lo nyimpen di SQLite ya.');
+        return;
+      }
+      for (const m of state.history) appendBubble(m.role, m.content);
+    }
+
+    function renderMemories() {
+      el.memoryList.innerHTML = '';
+      if (!state.memories.length) {
+        el.memoryList.innerHTML = '<div style="color:var(--muted);">Belum ada catatan memori tersimpan.</div>';
+        return;
+      }
+      for (const item of state.memories) {
+        const row = document.createElement('div');
+        row.className = 'memory-item';
+        const span = document.createElement('span');
+        span.textContent = `[${item.category || 'general'}] ${item.fact}`;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'icon-btn';
+        del.textContent = 'Hapus';
+        del.addEventListener('click', () => deleteMemory(item.id));
+        row.appendChild(span);
+        row.appendChild(del);
+        el.memoryList.appendChild(row);
+      }
+    }
+
+    async function loadMemories() {
+      if (state.token) {
+        try {
+          const res = await fetch(`${getBackendUrl()}/api/memories`, {
+            headers: authHeaders(),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            state.memories = Array.isArray(data.memories) ? data.memories : [];
+            renderMemories();
+            return;
+          }
+        } catch (_) {}
+      }
+      try {
+        state.memories = JSON.parse(localStorage.getItem(KEYS.localMemories) || '[]');
+      } catch (_) {
+        state.memories = [];
+      }
+      renderMemories();
+    }
+
+    async function addMemory() {
+      const fact = el.memoryFactInput.value.trim();
+      if (!fact) return;
+
+      if (state.token) {
+        try {
+          const res = await fetch(`${getBackendUrl()}/api/memories`, {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({ fact, category: 'profil', importance: 2 }),
+          });
+          const data = await res.json();
+          if (res.ok && data.memory) {
+            state.memories.unshift(data.memory);
+            el.memoryFactInput.value = '';
+            renderMemories();
+            return;
+          }
+        } catch (_) {}
+      }
+
+      const localItem = { id: Date.now(), category: 'lokal', fact };
+      state.memories.unshift(localItem);
+      localStorage.setItem(KEYS.localMemories, JSON.stringify(state.memories));
+      el.memoryFactInput.value = '';
+      renderMemories();
+    }
+
+    async function deleteMemory(id) {
+      if (state.token) {
+        try {
+          const res = await fetch(`${getBackendUrl()}/api/memories/${id}`, {
+            method: 'DELETE',
+            headers: authHeaders(),
+          });
+          if (res.ok) {
+            state.memories = state.memories.filter((m) => m.id !== id);
+            renderMemories();
+            return;
+          }
+        } catch (_) {}
+      }
+      state.memories = state.memories.filter((m) => m.id !== id);
+      localStorage.setItem(KEYS.localMemories, JSON.stringify(state.memories));
+      renderMemories();
+    }
+
+    async function loadServerHistoryIfLoggedIn() {
+      if (!state.token) {
+        try {
+          state.history = JSON.parse(localStorage.getItem(KEYS.history) || '[]');
+        } catch (_) {
+          state.history = [];
+        }
+        renderChat();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${getBackendUrl()}/api/chat/history`, {
+          headers: authHeaders(),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          state.history = Array.isArray(data.messages) ? data.messages : [];
+          renderChat();
+        }
+      } catch (_) {}
+    }
+
+    async function handleAuth(mode) {
+      const username = el.authUsername.value.trim();
+      const password = el.authPassword.value;
+      const displayName = el.authDisplayName.value.trim();
+
+      try {
+        const res = await fetch(`${getBackendUrl()}/api/auth/${mode}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, displayName }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          appendBubble('system', data.error || 'Autentikasi gagal.');
+          return;
+        }
+        state.token = data.token;
+        state.user = data.user;
+        localStorage.setItem(KEYS.token, state.token);
+        localStorage.setItem(KEYS.user, JSON.stringify(state.user));
+        el.authPassword.value = '';
+        syncAuthUI();
+        await loadMemories();
+        await loadServerHistoryIfLoggedIn();
+        appendBubble('system', `Berhasil masuk sebagai @${state.user.username}.`);
+      } catch (_) {
+        appendBubble('system', 'Gagal menghubungi server autentikasi.');
+      }
+    }
+
+    function speakReply(text) {
+      if (!state.voiceOn || !('speechSynthesis' in window) || !text) {
+        setVoiceVisual(false, 'Luna siap ngobrol...');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'id-ID';
+        utter.rate = 1.03;
+        utter.pitch = 1.08;
+        utter.onstart = () => setVoiceVisual(true, 'Luna sedang berbicara...');
+        utter.onend = () => setVoiceVisual(false, 'Luna siap ngobrol...');
+        utter.onerror = () => setVoiceVisual(false, 'Luna siap ngobrol...');
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        setVoiceVisual(false, 'Luna siap ngobrol...');
+      }
+    }
+
+    async function sendMessage(rawText) {
+      const text = rawText.trim();
+      if (!text || state.isSending) return;
+
+      state.isSending = true;
+      el.sendBtn.disabled = true;
+      setVoiceVisual(true, 'Luna lagi mikir...');
+
+      state.history.push({ role: 'user', content: text });
+      appendBubble('user', text);
+      localStorage.setItem(KEYS.history, JSON.stringify(state.history));
+
+      let reply = '';
+      try {
+        const res = await fetch(`${getBackendUrl()}/api/chat`, {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            message: text,
+            history: state.history.slice(-10),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        reply = data.reply || 'Gue denger kok!';
+      } catch (err) {
+        reply = `Belum nyambung ke server (${err.message}). Cek URL backend & login di Pengaturan ya.`;
+      }
+
+      state.history.push({ role: 'assistant', content: reply });
+      appendBubble('assistant', reply);
+      localStorage.setItem(KEYS.history, JSON.stringify(state.history));
+      speakReply(reply);
+
+      state.isSending = false;
+      el.sendBtn.disabled = false;
+    }
+
+    // Navigasi tab
+    el.navList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-btn');
+      if (!btn) return;
+      el.navList.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      Object.values(el.drawers).forEach((d) => d.classList.remove('active'));
+      if (tab === 'beranda') {
+        el.infoCard.classList.add('visible');
+      } else {
+        el.infoCard.classList.remove('visible');
+        if (el.drawers[tab]) el.drawers[tab].classList.add('active');
+        if (tab === 'memori') loadMemories();
+      }
+    });
+
+    // Kontrol visual aset Luna
+    el.visualLayerSelect.addEventListener('change', (e) => {
+      const v = e.target.value;
+      if (v === 'video') {
+        el.lunaStillOverlay.classList.remove('visible');
+        el.lunaVideo.classList.remove('hidden-layer');
+        el.lunaVideo.play().catch(() => {});
+      } else {
+        el.lunaStillOverlay.src = v === 'sheet_full' ? '1000022195.png' : '1000022194.png';
+        el.lunaStillOverlay.classList.add('visible');
+        el.lunaVideo.classList.add('hidden-layer');
+      }
+    });
+
+    el.pickVideoFile.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      el.lunaVideo.src = URL.createObjectURL(f);
+      el.lunaStillOverlay.classList.remove('visible');
+      el.lunaVideo.classList.remove('hidden-layer');
+      el.visualLayerSelect.value = 'video';
+      el.lunaVideo.play().catch(() => {});
+    });
+
+    el.pickImageFile.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const u = URL.createObjectURL(f);
+      el.lunaStillOverlay.src = u;
+      el.lunaStillOverlay.classList.add('visible');
+      el.lunaVideo.classList.add('hidden-layer');
+      document.getElementById('miniAvatarImg').src = u;
+    });
+
+    // STT & kontrol bawah
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = SpeechRec ? new SpeechRec() : null;
+    if (recognition) {
+      recognition.lang = 'id-ID';
+      recognition.interimResults = false;
+      recognition.onstart = () => setVoiceVisual(true, 'Luna sedang mendengarkan...');
+      recognition.onresult = (e) => {
+        const t = e.results?.[0]?.[0]?.transcript?.trim();
+        if (t) sendMessage(t);
+      };
+      recognition.onerror = () => setVoiceVisual(false, 'Luna siap ngobrol...');
+      recognition.onend = () => {
+        if (!state.isSending) setVoiceVisual(false, 'Luna siap ngobrol...');
+      };
+    }
+
+    el.micBtn.addEventListener('click', () => {
+      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        setVoiceVisual(false, 'Luna siap ngobrol...');
+        return;
+      }
+      if (!recognition) {
+        appendBubble('system', 'STT tidak didukung di browser ini.');
+        return;
+      }
+      try { recognition.start(); } catch (_) {}
+    });
+
+    el.stopAllBtn.addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (recognition) { try { recognition.abort(); } catch (_) {} }
+      setVoiceVisual(false, 'Suara & mic dihentikan.');
+    });
+
+    el.toggleVoiceBtn.addEventListener('click', () => {
+      state.voiceOn = !state.voiceOn;
+      el.toggleVoiceBtn.classList.toggle('active', state.voiceOn);
+      el.sideVoiceIndicator.textContent = `🔊 Suara: ${state.voiceOn ? 'Aktif' : 'Mati'}`;
+      if (!state.voiceOn && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        setVoiceVisual(false, 'Luna siap ngobrol...');
+      }
+    });
+
+    el.toggleAutoMicBtn.addEventListener('click', () => {
+      state.autoMic = !state.autoMic;
+      el.toggleAutoMicBtn.classList.toggle('active', state.autoMic);
+      if (state.autoMic && recognition) {
+        try { recognition.start(); } catch (_) {}
+      }
+    });
+
+    el.camBtn.addEventListener('click', async () => {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach((t) => t.stop());
+        state.cameraStream = null;
+        el.cameraVideo.srcObject = null;
+        el.cameraWrap.classList.remove('active');
+        el.sideCamIndicator.textContent = '📷 Kamera: Mati';
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        appendBubble('system', 'Kamera butuh HTTPS/localhost.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        state.cameraStream = stream;
+        el.cameraVideo.srcObject = stream;
+        el.cameraWrap.classList.add('active');
+        el.sideCamIndicator.textContent = '📷 Kamera: Aktif';
+      } catch (_) {
+        appendBubble('system', 'Izin kamera ditolak.');
+      }
+    });
+
+    el.checkHealthBtn.addEventListener('click', async () => {
+      const url = getBackendUrl();
+      localStorage.setItem(KEYS.backendUrl, url);
+      el.backendBadge.textContent = 'Backend: mengecek...';
+      try {
+        const res = await fetch(`${url}/health`);
+        const data = await res.json();
+        el.backendBadge.textContent = res.ok
+          ? (data.hasApiKey ? 'Backend: Online (Key siap)' : 'Backend: Online')
+          : 'Backend: Offline';
+      } catch (_) {
+        el.backendBadge.textContent = 'Backend: Offline';
+      }
+    });
+
+    el.loginBtn.addEventListener('click', () => handleAuth('login'));
+    el.registerBtn.addEventListener('click', () => handleAuth('register'));
+    el.logoutBtn.addEventListener('click', () => {
+      state.token = '';
+      state.user = null;
+      localStorage.removeItem(KEYS.token);
+      localStorage.removeItem(KEYS.user);
+      syncAuthUI();
+      loadMemories();
+      loadServerHistoryIfLoggedIn();
+    });
+
+    el.addMemoryBtn.addEventListener('click', addMemory);
+    el.refreshMemoriesBtn.addEventListener('click', loadMemories);
+
+    el.exportJsonBtn.addEventListener('click', () => {
+      const payload = { user: state.user, history: state.history, memories: state.memories };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'luna-ai-v1.0-export.json';
+      a.click();
+    });
+
+    el.clearChatBtn.addEventListener('click', () => {
+      state.history = [];
+      localStorage.removeItem(KEYS.history);
+      renderChat();
+    });
+
+    el.fullscreenBtn.addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch (_) {
+        appendBubble('system', 'Fullscreen tidak didukung di tampilan ini.');
+      }
+    });
+
+    el.chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = el.chatInput.value;
+      if (!v.trim()) return;
+      el.chatInput.value = '';
+      sendMessage(v);
+    });
+
+    el.backendUrlInput.value = localStorage.getItem(KEYS.backendUrl) || 'http://localhost:3000';
+    syncAuthUI();
+    loadMemories();
+    loadServerHistoryIfLoggedIn();
+  </script>
+</body>
+</html>
